@@ -1,0 +1,13 @@
+[package]
+name = "arch"
+version.workspace = true
+edition.workspace = true
+doctest = false
+
+[dependencies]
+multiboot2 = { version = "0.24.1", default-features = false }
+hal = { path = "../hal" }
+
+[lib]
+test = false
+bench = false
