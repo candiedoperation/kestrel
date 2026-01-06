@@ -1,6 +1,7 @@
 #![no_std]
 #![no_main]
 
+mod memory;
 mod panic;
 
 #[allow(unused_imports)]
@@ -22,10 +23,16 @@ pub fn debug_print(s: &str) {
 use arch as _;
 use hal::bootdef::KernelBootInfo;
 
+use crate::memory::allocator::{bitmap::BitmapAllocator, FrameAllocator};
+
 #[no_mangle]
 pub fn exec_kernel_core(kboot_info: &KernelBootInfo) -> ! {
     // Debug: print a message via QEMU debug console
     debug_print("core kernel started\n");
+
+    let mut bitmap_allocator = BitmapAllocator::init(&kboot_info);
+    let frame = bitmap_allocator.allocate_frame();
+    debug_print("Frame Allocated!");
 
     loop {
         unsafe {

@@ -1,3 +1,6 @@
+use core::fmt::Write;
+
+pub struct QemuDebugConsole {}
 /// Write a string to QEMU debug console (port 0xE9).
 /// Each byte of the string is sent with an `out` instruction.
 pub fn emit(s: &str) {
@@ -9,5 +12,12 @@ pub fn emit(s: &str) {
                 in("al") byte,
             );
         }
+    }
+}
+
+impl Write for QemuDebugConsole {
+    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+        emit(s);
+        Ok(())
     }
 }

@@ -13,7 +13,7 @@ header_start:
     .long 12                        /* size: 12 bytes */
     .long _arch_start               /* Entry point address */
 
-    /* Tag 7: EFI boot services (Optional, but good for UEFI) */
+    /* Tag 7: EFI boot services */
     .align 8
     .short 7                        /* type: 7 */
     .short 0                        /* flags: 0 */

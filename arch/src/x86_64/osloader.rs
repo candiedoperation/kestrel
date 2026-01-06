@@ -1,7 +1,15 @@
-use hal::bootdef::{KernelBootInfo, MemoryRegion, RegionType, MAX_INIT_MEMBLOCKS};
-use multiboot2::{BootInformation, BootInformationHeader};
+use core::fmt::Write;
 
-use crate::x86_64::console;
+use hal::bootdef::{
+    KernelBootInfo, MemoryRange, MemoryRegion, MAX_ARCH_RESERVED_RANGES, MAX_INIT_MEMBLOCKS,
+};
+
+use multiboot2::{BootInformation, BootInformationHeader};
+use r_efi::efi;
+
+use crate::uefi;
+use crate::x86_64::console::{self, QemuDebugConsole};
+use crate::x86_64::memdiscover;
 
 extern "Rust" {
     fn exec_kernel_core(kboot_info: &KernelBootInfo) -> !;
@@ -29,41 +37,84 @@ pub extern "C" fn bootstrap_x86_64(mbi_addr: u64, mboot_magic: u32) -> ! {
         }
     };
 
+    // Debug: Print all available tags
+    let mut qemu_console = QemuDebugConsole {};
     if let Some(name_tag) = mbi.boot_loader_name_tag() {
-        console::emit("Bootloader: ");
-        console::emit(name_tag.name().unwrap_or("Unknown"));
-        console::emit("\n");
+        writeln!(
+            qemu_console,
+            "UEFI Bootloader: {}",
+            name_tag.name().unwrap_or("Unknown")
+        )
+        .unwrap();
     }
+
+    writeln!(qemu_console, "Available Multiboot2 Tags:").unwrap();
+    for tag in mbi.tags() {
+        writeln!(qemu_console, "  Tag type: {:#?}", tag.header().typ).unwrap();
+    }
+
+    /* Get the EFI System Table Address and Initialize UEFI Module */
+    let efi_sdtaddr = mbi
+        .efi_sdt64_tag()
+        .expect("EFI System Table tag required")
+        .sdt_address();
+
+    // Initialize the UEFI abstraction layer with the system table
+    unsafe {
+        uefi::init(efi_sdtaddr as *mut efi::SystemTable);
+    }
+
+    writeln!(qemu_console, "UEFI module initialized").unwrap();
+
+    /* Obtain Kernel ELF Sections and Caluclate Start/End */
+    let elf_sections_tag = mbi.elf_sections_tag().expect("Elf-sections tag required");
+    let kernel_start = elf_sections_tag
+        .sections()
+        .map(|s| s.start_address())
+        .min()
+        .unwrap();
+
+    let kernel_end = elf_sections_tag
+        .sections()
+        .map(|s| s.end_address())
+        .max()
+        .unwrap();
+
+    /* Define the Arch Reserved Ranges */
+    let mut arch_reserved_ranges = [MemoryRange { start: 0, end: 0 }; MAX_ARCH_RESERVED_RANGES];
+    arch_reserved_ranges[0] = MemoryRange {
+        start: mbi.start_address(),
+        end: mbi.end_address(),
+    };
 
     /* Construct the Boot Provider */
     let mut boot_info = KernelBootInfo {
         memblocks: [MemoryRegion::empty(); MAX_INIT_MEMBLOCKS],
         memblock_count: 0,
+
+        arch_reserved_ranges,
+        arch_reserved_ranges_count: 1,
+
+        kernel_range: MemoryRange {
+            start: kernel_start as usize,
+            end: kernel_end as usize,
+        },
     };
 
-    construct_kboot_memblock(&mut boot_info, &mbi);
+    writeln!(
+        QemuDebugConsole {},
+        "Kernel: {:#x} - {:#x}",
+        kernel_start,
+        kernel_end
+    )
+    .unwrap();
+
+    /* Construct memory map using the memdiscover module with coalescing */
+    memdiscover::construct_kboot_memblock(&mut boot_info);
 
     unsafe {
         /* Call the Core Kernel Entrypoint */
         exec_kernel_core(&boot_info);
-    }
-}
-
-fn construct_kboot_memblock(kboot_info: &mut KernelBootInfo, mbi: &BootInformation) {
-    if let Some(tag) = mbi.memory_map_tag() {
-        for (i, area) in tag.memory_areas().into_iter().enumerate() {
-            if i >= MAX_INIT_MEMBLOCKS {
-                console::emit("WARNING: Firmware Memory Map truncated!\n");
-                break;
-            }
-
-            kboot_info.memblock_count += 1;
-            kboot_info.memblocks[i] = MemoryRegion {
-                start: area.start_address() as usize,
-                end: area.end_address() as usize,
-                region_type: RegionType::BadMemory,
-            }
-        }
     }
 }
 

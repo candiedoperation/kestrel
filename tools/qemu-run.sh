@@ -31,4 +31,4 @@ x86_64-elf-grub-mkrescue -o build/kestrel.iso build/isofiles
 rm -rf build/isofiles
 
 # 7. Launch QEMU
-qemu-system-x86_64 -s -debugcon stdio -drive if=pflash,format=raw,readonly=on,file=/opt/homebrew/share/qemu/edk2-x86_64-code.fd -cdrom build/kestrel.iso
+qemu-system-x86_64 -m 2G -s -debugcon stdio -drive if=pflash,format=raw,readonly=on,file=/opt/homebrew/share/qemu/edk2-x86_64-code.fd -cdrom build/kestrel.iso
