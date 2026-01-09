@@ -21,8 +21,7 @@ impl Write for DebugWriter {
     }
 }
 
-#[panic_handler]
-fn panic(info: &PanicInfo) -> ! {
+pub fn panic_handler(info: &PanicInfo) -> ! {
     use core::fmt::Write;
 
     let mut writer = DebugWriter;

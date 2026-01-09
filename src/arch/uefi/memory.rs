@@ -1,6 +1,6 @@
 use r_efi::efi;
 
-use crate::uefi::systemtable::get_boot_services;
+use crate::arch::uefi::systemtable::get_boot_services;
 
 /**
  * Wrapper around UEFI memory descriptors providing typed fields and helper methods.

@@ -4,9 +4,7 @@ pub mod memory;
 pub mod services;
 mod systemtable;
 
-pub use memory::{get_memory_map, MemoryMapIter, UefiMemoryDescriptor};
-pub use services::BootServices;
-pub use systemtable::get_system_table;
+pub use memory::get_memory_map;
 
 /// Static storage for UEFI system table pointer (no allocation available)
 static mut SYSTEM_TABLE: Option<*mut efi::SystemTable> = None;

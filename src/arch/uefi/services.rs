@@ -1,6 +1,6 @@
 use r_efi::efi;
 
-use crate::uefi::systemtable::get_boot_services;
+use crate::arch::uefi::systemtable::get_boot_services;
 
 /// UEFI Boot Services wrappers.
 pub struct BootServices;

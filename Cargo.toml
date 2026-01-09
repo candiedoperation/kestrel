@@ -1,10 +1,21 @@
-[workspace]
-members = ["kernel", "hal", "arch"]
-resolver = "2"
-
-[workspace.package]
+[package]
+name = "kestrel"
 version = "0.1.0"
 edition = "2021"
+
+[features]
+default = []
+page-metadata = []  # Enable physical page metadata tracking for O(1) buddy merging
+
+[dependencies]
+r-efi = { version = "5.3.0" }
+multiboot2 = { version = "0.24.1", default-features = false }
+
+[[bin]]
+name = "kestrel-kernel"
+path = "src/main.rs"
+test = false
+bench = false
 
 [profile.dev]
 panic = "abort"

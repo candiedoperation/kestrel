@@ -1,19 +1,18 @@
 use core::fmt::Write;
 
-use hal::bootdef::{
+use crate::hal::bootdef::{
     KernelBootInfo, MemoryRange, MemoryRegion, MAX_ARCH_RESERVED_RANGES, MAX_INIT_MEMBLOCKS,
 };
 
 use multiboot2::{BootInformation, BootInformationHeader};
 use r_efi::efi;
 
-use crate::uefi;
-use crate::x86_64::console::{self, QemuDebugConsole};
-use crate::x86_64::memdiscover;
+use crate::arch::uefi;
+use crate::arch::x86_64::console::{self, QemuDebugConsole};
+use crate::arch::x86_64::memdiscover;
 
-extern "Rust" {
-    fn exec_kernel_core(kboot_info: &KernelBootInfo) -> !;
-}
+// Direct import - no extern needed!
+use crate::kernel::exec_kernel_core;
 
 #[no_mangle]
 pub extern "C" fn bootstrap_x86_64(mbi_addr: u64, mboot_magic: u32) -> ! {
@@ -112,10 +111,8 @@ pub extern "C" fn bootstrap_x86_64(mbi_addr: u64, mboot_magic: u32) -> ! {
     /* Construct memory map using the memdiscover module with coalescing */
     memdiscover::construct_kboot_memblock(&mut boot_info);
 
-    unsafe {
-        /* Call the Core Kernel Entrypoint */
-        exec_kernel_core(&boot_info);
-    }
+    /* Call the Core Kernel Entrypoint */
+    exec_kernel_core(&boot_info);
 }
 
 fn abort() -> ! {

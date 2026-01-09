@@ -1,6 +1,6 @@
-use hal::bootdef::{KernelBootInfo, MemoryRegion, RegionType};
+use crate::hal::bootdef::{KernelBootInfo, RegionType};
 
-use crate::memory::{
+use crate::kernel::memory::{
     allocator::FrameAllocator,
     frame::{PhysAddr, BITS_PER_WORD, PAGE_SIZE},
 };

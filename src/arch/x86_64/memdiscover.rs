@@ -1,9 +1,11 @@
 use core::fmt::Write;
 
-use hal::bootdef::{KernelBootInfo, MemoryRange, MemoryRegion, RegionType, MAX_INIT_MEMBLOCKS};
+use crate::hal::bootdef::{
+    KernelBootInfo, MemoryRange, MemoryRegion, RegionType, MAX_INIT_MEMBLOCKS,
+};
 
-use crate::uefi;
-use crate::x86_64::console::{self, QemuDebugConsole};
+use crate::arch::uefi;
+use crate::arch::x86_64::console::{self, QemuDebugConsole};
 
 /*
  * Discover and construct the kernel boot memory map from UEFI.
@@ -152,8 +154,8 @@ fn can_merge(curr: &MemoryRegion, next: &MemoryRegion) -> bool {
 fn uefi_type_to_region_type(uefi_type: u32) -> RegionType {
     match uefi_type {
         /* Usable memory - can be allocated by the kernel */
-        3 | 4 => RegionType::Usable, /* BootServicesCode, BootServicesData */
-        7 => RegionType::Usable,     /* ConventionalMemory */
+        3 | 4 => RegionType::Bootloader, /* BootServicesCode, BootServicesData */
+        7 => RegionType::Usable,         /* ConventionalMemory */
 
         /* ACPI memory - special handling required */
         9 => RegionType::AcpiReclaimable, /* ACPIReclaimMemory */
