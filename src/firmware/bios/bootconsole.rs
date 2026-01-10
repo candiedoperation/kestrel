@@ -1,3 +1,5 @@
+use core::fmt::Write;
+
 use crate::firmware::traits::BootConsole;
 
 /*
@@ -16,5 +18,12 @@ impl BootConsole for BiosBootConsole {
 
     fn clear(&self) {
         // TODO: Clear VGA text buffer
+    }
+}
+
+impl Write for BiosBootConsole {
+    fn write_str(&mut self, s: &str) -> core::fmt::Result {
+        BiosBootConsole.write(s);
+        Ok(())
     }
 }
