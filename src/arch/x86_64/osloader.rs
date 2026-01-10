@@ -1,18 +1,12 @@
 use core::fmt::Write;
 
 use crate::firmware::{self, FirmwareOptions};
-use crate::hal::bootdef::{
-    KernelBootInfo, MemoryRange, MemoryRegion, MAX_ARCH_RESERVED_RANGES, MAX_INIT_MEMBLOCKS,
-};
+use crate::hal::bootdef::{KernelBootInfo, MemoryRange, MAX_ARCH_RESERVED_RANGES};
 
 use multiboot2::{BootInformation, BootInformationHeader};
 use r_efi::efi;
 
-use crate::arch::uefi;
 use crate::arch::x86_64::console::{self, QemuDebugConsole};
-use crate::arch::x86_64::memdiscover;
-
-// Direct import - no extern needed!
 use crate::kernel::exec_kernel_core;
 
 #[no_mangle]
@@ -59,13 +53,11 @@ pub extern "C" fn bootstrap_x86_64(mbi_addr: u64, mboot_magic: u32) -> ! {
         .expect("EFI System Table tag required")
         .sdt_address();
 
-    // Initialize the UEFI abstraction layer with the system table
+    // Initialize the Kernel Firmware Abstraction Layer
     unsafe {
         firmware::init(FirmwareOptions {
             efi_system_table: Some(efi_sdtaddr as *mut efi::SystemTable),
         });
-
-        uefi::init(efi_sdtaddr as *mut efi::SystemTable);
     }
 
     writeln!(qemu_console, "UEFI module initialized").unwrap();
@@ -93,12 +85,8 @@ pub extern "C" fn bootstrap_x86_64(mbi_addr: u64, mboot_magic: u32) -> ! {
 
     /* Construct the Boot Provider */
     let mut boot_info = KernelBootInfo {
-        memblocks: [MemoryRegion::empty(); MAX_INIT_MEMBLOCKS],
-        memblock_count: 0,
-
         arch_reserved_ranges,
         arch_reserved_ranges_count: 1,
-
         kernel_range: MemoryRange {
             start: kernel_start as usize,
             end: kernel_end as usize,
@@ -112,9 +100,6 @@ pub extern "C" fn bootstrap_x86_64(mbi_addr: u64, mboot_magic: u32) -> ! {
         kernel_end
     )
     .unwrap();
-
-    /* Construct memory map using the memdiscover module with coalescing */
-    memdiscover::construct_kboot_memblock(&mut boot_info);
 
     /* Call the Core Kernel Entrypoint */
     exec_kernel_core(&boot_info);

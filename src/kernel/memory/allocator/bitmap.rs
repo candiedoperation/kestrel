@@ -1,5 +1,6 @@
 use crate::hal::bootdef::{KernelBootInfo, RegionType};
 
+use crate::kernel::boot;
 use crate::kernel::memory::{
     allocator::FrameAllocator,
     frame::{PhysAddr, BITS_PER_WORD, PAGE_SIZE},
@@ -16,7 +17,7 @@ pub struct BitmapAllocator {
 
 impl BitmapAllocator {
     pub fn init(kboot_info: &KernelBootInfo) -> Self {
-        let memblocks = &kboot_info.memblocks;
+        let memblocks = boot::get_init_memblocks();
         let max_phys_addr = memblocks
             .iter()
             .map(|region| region.range.end)

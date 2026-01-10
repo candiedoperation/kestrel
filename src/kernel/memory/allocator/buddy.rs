@@ -1,4 +1,7 @@
-use crate::hal::bootdef::{KernelBootInfo, RegionType};
+use crate::{
+    hal::bootdef::{KernelBootInfo, RegionType},
+    kernel::boot,
+};
 use core::ptr::NonNull;
 
 use crate::kernel::memory::{
@@ -42,8 +45,8 @@ impl BuddyAllocator {
         let buddy_size = core::mem::size_of::<BuddyAllocator>();
         let buddy_pages = (buddy_size + PAGE_SIZE - 1) / PAGE_SIZE;
 
-        let buddy_addr = kboot_info
-            .memblocks
+        let memblocks = boot::get_init_memblocks();
+        let buddy_addr = memblocks
             .iter()
             .find(|r| {
                 r.region_type == RegionType::Usable
@@ -68,7 +71,7 @@ impl BuddyAllocator {
         let kernel_end = kboot_info.kernel_range.end;
         let buddy_end = buddy_addr + buddy_pages * PAGE_SIZE;
 
-        for region in &kboot_info.memblocks {
+        for region in memblocks {
             if region.region_type != RegionType::Usable {
                 continue;
             }

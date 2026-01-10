@@ -12,10 +12,10 @@ pub use memory::MemoryDiscovery;
  */
 pub trait FirmwareInterface {
     /* Get boot console subsystem */
-    fn get_boot_console(&self) -> &'static dyn BootConsole;
+    fn get_bootconsole(&self) -> &'static dyn BootConsole;
 
     /* Get memory discovery subsystem */
-    fn get_memory_discovery(&self) -> &'static dyn MemoryDiscovery;
+    fn get_memory(&self) -> &'static dyn MemoryDiscovery;
 
     /* Get firmware type name */
     fn name(&self) -> &'static str;
