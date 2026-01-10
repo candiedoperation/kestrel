@@ -25,3 +25,18 @@ pub fn boot_services() -> Option<&'static efi::BootServices> {
         }
     }
 }
+
+pub fn con_out() -> Option<&'static mut efi::protocols::simple_text_output::Protocol> {
+    let st = system_table();
+    if st.is_null() {
+        return None;
+    }
+    unsafe {
+        let con_out = (*st).con_out;
+        if con_out.is_null() {
+            None
+        } else {
+            Some(&mut *con_out)
+        }
+    }
+}

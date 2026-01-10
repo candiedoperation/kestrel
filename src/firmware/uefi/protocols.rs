@@ -1,1 +1,3 @@
-// Protocols placeholder
+pub mod simpletext;
+
+pub use simpletext::SimpleTextOutput;

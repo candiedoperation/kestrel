@@ -1,5 +1,5 @@
-use crate::firmware;
 use crate::hal::bootdef::{MemoryRange, MemoryRegion, MAX_INIT_MEMBLOCKS};
+use crate::{bootcon_writeln, firmware};
 use core::fmt::Write;
 
 /*
@@ -25,12 +25,7 @@ pub fn get_init_memblocks() -> &'static [MemoryRegion] {
 }
 
 pub fn discover_memory() {
-    let mut qemu_console = QemuDebugConsole {};
-
-    writeln!(qemu_console, "Discovering system memory map...").unwrap();
-
     let discovery = firmware::handle().get_memory();
-
     let mut current: Option<MemoryRegion> = None;
     let mut output_idx = 0;
     let mut raw_count = 0;
@@ -91,25 +86,24 @@ pub fn discover_memory() {
     }
 
     /* Report Statistics */
-    writeln!(qemu_console, "Raw UEFI regions: {}", raw_count).unwrap();
-    writeln!(
-        qemu_console,
+    bootcon_writeln!("Raw UEFI regions: {}", raw_count);
+    bootcon_writeln!(
         "After coalescing: {} regions (saved {} entries)",
         output_idx,
         (raw_count as usize).saturating_sub(output_idx)
-    )
-    .unwrap();
+    );
 
     /* Log the final memory map for debugging */
-    writeln!(qemu_console, "\nCoalesced Memory Map:").unwrap();
+    bootcon_writeln!("\nCoalesced Memory Map:");
     for i in 0..output_idx {
         let region = unsafe { &INIT_MEMBLOCKS[i] };
-        writeln!(
-            qemu_console,
+        bootcon_writeln!(
             "  [{:3}] {:#018x} - {:#018x} {:?}",
-            i, region.range.start, region.range.end, region.region_type
-        )
-        .unwrap();
+            i,
+            region.range.start,
+            region.range.end,
+            region.region_type
+        );
     }
 }
 

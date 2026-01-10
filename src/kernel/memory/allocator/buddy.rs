@@ -1,4 +1,5 @@
 use crate::{
+    bootcon_write, firmware,
     hal::bootdef::{KernelBootInfo, RegionType},
     kernel::boot,
 };
@@ -39,7 +40,7 @@ impl BuddyAllocator {
      * 3. Skip regions that overlap kernel or buddy struct
      */
     pub fn init(kboot_info: &KernelBootInfo) -> &'static mut Self {
-        crate::debug_print("Buddy: Finding memory for struct\n");
+        bootcon_write!("Buddy: Finding memory for struct\n");
 
         /* Find first usable region for buddy struct */
         let buddy_size = core::mem::size_of::<BuddyAllocator>();
@@ -56,7 +57,7 @@ impl BuddyAllocator {
             .range
             .start;
 
-        crate::debug_print("Buddy: Initializing struct\n");
+        bootcon_write!("Buddy: Initializing struct\n");
 
         /* Initialize buddy struct */
         let buddy = unsafe { &mut *(buddy_addr as *mut BuddyAllocator) };
@@ -64,7 +65,7 @@ impl BuddyAllocator {
             free_lists: [None; MAX_ORDER + 1],
         };
 
-        crate::debug_print("Buddy: Adding free regions\n");
+        bootcon_write!("Buddy: Adding free regions\n");
 
         /* Add usable regions, skipping kernel and buddy */
         let kernel_start = kboot_info.kernel_range.start;
@@ -93,7 +94,7 @@ impl BuddyAllocator {
             buddy.add_free_region(start, end - start);
         }
 
-        crate::debug_print("Buddy: Init complete\n");
+        bootcon_write!("Buddy: Init complete\n");
         buddy
     }
 
