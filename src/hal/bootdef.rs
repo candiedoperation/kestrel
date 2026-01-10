@@ -10,12 +10,10 @@ pub enum RegionType {
     Usable,
     Reserved,
     AcpiReclaimable,
+    FirmwareReclaimable,
     Nvs,
     BadMemory,
-    KernelCode,
-    Bootloader, // Includes Multiboot structure itself
-    Module,     // Initramfs or other modules
-    Unknown,
+    _Module, // Initramfs or other modules
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -33,16 +31,13 @@ pub struct MemoryRegion {
 impl MemoryRegion {
     pub const fn empty() -> Self {
         Self {
-            region_type: RegionType::Unknown,
+            region_type: RegionType::Reserved,
             range: MemoryRange { start: 0, end: 0 },
         }
     }
 }
 
 pub struct KernelBootInfo {
-    pub memblocks: [MemoryRegion; MAX_INIT_MEMBLOCKS],
-    pub memblock_count: usize,
-
     pub kernel_range: MemoryRange,
     pub arch_reserved_ranges: [MemoryRange; MAX_ARCH_RESERVED_RANGES],
     pub arch_reserved_ranges_count: usize,
