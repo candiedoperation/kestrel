@@ -3,6 +3,7 @@
 
 // Module declarations
 mod arch;
+mod firmware;
 mod hal;
 mod kernel;
 

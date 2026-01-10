@@ -1,5 +1,6 @@
 use core::fmt::Write;
 
+use crate::firmware::{self, FirmwareOptions};
 use crate::hal::bootdef::{
     KernelBootInfo, MemoryRange, MemoryRegion, MAX_ARCH_RESERVED_RANGES, MAX_INIT_MEMBLOCKS,
 };
@@ -60,6 +61,10 @@ pub extern "C" fn bootstrap_x86_64(mbi_addr: u64, mboot_magic: u32) -> ! {
 
     // Initialize the UEFI abstraction layer with the system table
     unsafe {
+        firmware::init(FirmwareOptions {
+            efi_system_table: Some(efi_sdtaddr as *mut efi::SystemTable),
+        });
+
         uefi::init(efi_sdtaddr as *mut efi::SystemTable);
     }
 
